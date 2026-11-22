@@ -1,0 +1,101 @@
+04-11-2026|RizkiKASIR|Login
+04-11-2026|Kasir4|Login
+04-11-2026|Kasir4|Menambahkan Indomie Goreng sebanyak 20 ke keranjang
+04-11-2026|Kasir4|Login
+04-11-2026|Kasir4|Menambahkan Indomie Goreng sebanyak 10 ke keranjang
+04-11-2026|Kasir4|Memproses pembayaran dengan total Rp35000
+04-11-2026|Kasir4|Login
+04-11-2026|Kasir4|Menambahkan Indomie Goreng sebanyak 10 ke keranjang
+04-11-2026|Kasir4|Memproses pembayaran dengan total Rp35000
+06-11-2026|Kasir4|Login
+06-11-2026|Kasir4|Login
+06-11-2026|Kasir4|Menambahkan Indomie Soto sebanyak 2 ke keranjang
+06-11-2026|Kasir4|Menambahkan Mie Sedaap Goreng sebanyak 7 ke keranjang
+06-11-2026|Kasir4|Memproses pembayaran dengan total Rp31500
+09-11-2026|Kasir4|Login
+09-11-2026|Kasir4|Login
+09-11-2026|Kasir4|Login
+09-11-2026|Kasir4|Login
+09-11-2026|Kasir4|Login
+09-11-2026|Kasir1|Login
+09-11-2026|Kasir1|Menambahkan Indomie Goreng sebanyak 2 ke keranjang
+09-11-2026|Kasir1|Memproses pembayaran dengan total Rp7000
+09-11-2026|Kasir1|Login
+09-11-2026|Kasir1|Login
+09-11-2026|Kasir1|Logout
+09-11-2026|Kasir1|Login
+09-11-2026|Kasir1|Menambahkan Indomie Goreng sebanyak 10 ke keranjang
+09-11-2026|Kasir1|Memproses pembayaran dengan total Rp35000
+09-11-2026|Kasir1|Logout
+10-11-2026|Kasirs|Login
+12-11-2026|Kasirs|Login
+12-11-2026|Kasirs|Logout
+13-11-2026|Kasirs|Login
+13-11-2026|Kasirs|Login
+13-11-2026|Kasirs|Menambahkan Kangkung sebanyak 10 ke keranjang
+13-11-2026|Kasirs|Menambahkan Beras 1 kg sebanyak 3 ke keranjang
+13-11-2026|Kasirs|Memproses pembayaran dengan total Rp98000
+13-11-2026|Kasirs|Login
+13-11-2026|Kasirs|Menambahkan Indomie Goreng sebanyak 10 ke keranjang
+13-11-2026|Kasirs|Menambahkan Indomie Soto sebanyak 10 ke keranjang
+13-11-2026|Kasirs|Memproses pembayaran dengan total Rp70000
+14-11-2026|Kasirs|Login
+14-11-2026|Kasirs|Login
+14-11-2026|Kasirs|Menambahkan Indomie Goreng sebanyak 10 ke keranjang
+14-11-2026|Kasirs|Login
+14-11-2026|Kasirs|Menambahkan Indomie Goreng sebanyak 10 ke keranjang
+14-11-2026|Kasirs|Memproses pembayaran dengan total Rp35000
+14-11-2026|Kasirs|Login
+14-11-2026|Kasirs|Menambahkan Mie Sedaap Goreng sebanyak 2 ke keranjang
+14-11-2026|Kasirs|Login
+14-11-2026|Kasirs|Menambahkan Teh Botol sebanyak 10 ke keranjang
+14-11-2026|Kasirs|Menambahkan Minyak Goreng 1 L sebanyak 10 ke keranjang
+14-11-2026|Kasirs|Login
+14-11-2026|Kasirs|Menambahkan Susu UHT Cokelat sebanyak 5 ke keranjang
+14-11-2026|Kasirs|Menambahkan Sabun Mandi sebanyak 5 ke keranjang
+14-11-2026|Kasirs|Memproses pembayaran dengan total Rp50000
+14-11-2026|Kasirs|Login
+14-11-2026|Kasirs|Login
+15-11-2026|Kasirs|Login
+15-11-2026|Kasirs|Menambahkan Indomie Goreng sebanyak 5 ke keranjang
+15-11-2026|Kasirs|Menambahkan Roti Cokelat sebanyak 5 ke keranjang
+16-11-2026|Kasirs|Login
+16-11-2026|Kasirs|Login
+16-11-2026|Kasirs|Menambahkan Wafer Cokelat sebanyak 5 ke keranjang
+16-11-2026|Kasirs|Menambahkan Pulpen Hitam sebanyak 5 ke keranjang
+16-11-2026|Kasirs|Menambahkan Pasta Gigi sebanyak 5 ke keranjang
+16-11-2026|Kasirs|Memproses pembayaran dengan total Rp62500
+16-11-2026|Kasirs|Menambahkan Indomie Goreng sebanyak 6 ke keranjang
+17-11-2026|Kasirs|Login
+17-11-2026|Kasirs|Menambahkan Indomie Goreng sebanyak 10 ke keranjang
+17-11-2026|Kasirs|Menambahkan Indomie Soto sebanyak 9 ke keranjang
+17-11-2026|Kasirs|Login
+17-11-2026|Kasirs|Login
+17-11-2026|Kasirs|Login
+17-11-2026|Kasirs|Login
+17-11-2026|Kasirs|Login
+17-11-2026|Kasirs|Login
+17-11-2026|Kasirs|Menambahkan Indomie Goreng sebanyak 10 ke keranjang
+17-11-2026|Kasirs|Menambahkan Susu UHT Cokelat sebanyak 5 ke keranjang
+17-11-2026|Kasirs|Memproses pembayaran dengan total Rp70000
+18-11-2026|Kasirs|Login
+18-11-2026|Kasirs|Login
+18-11-2026|Kasirs|Login
+18-11-2026|Kasirs|Login
+18-11-2026|Kasirs|Logout
+18-11-2026|Kasirs|Login
+18-11-2026|Kasirs|Menambahkan Susu UHT Cokelat sebanyak 5 ke keranjang
+18-11-2026|Kasirs|Menambahkan Kopi Sachet sebanyak 10 ke keranjang
+18-11-2026|Kasirs|Memproses pembayaran dengan total Rp50000
+18-11-2026|Kasirs|Login
+18-11-2026|Kasirs|Menambahkan Indomie Goreng sebanyak 2 ke keranjang
+18-11-2026|Kasirs|Memproses pembayaran dengan total Rp8000
+22-11-2026|Kasirs|Login
+22-11-2026|Kasirs|Login
+22-11-2026|Kasirs|Login
+22-11-2026|Kasirs|Login
+22-11-2026|Kasirs|Login
+22-11-2026|Kasirs|Menambahkan Kopi ABC Susu sebanyak 1 ke keranjang
+22-11-2026|Kasirs|Login
+22-11-2026|Kasirs|Menambahkan Kopi ABC Susu sebanyak 1 ke keranjang
+22-11-2026|Kasirs|Memproses pembayaran dengan total Rp2000

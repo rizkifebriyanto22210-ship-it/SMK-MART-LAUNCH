@@ -1,0 +1,3 @@
+17-11-2026 22:38:47|BRG002|Indomie Soto|Harga Modal|0|200000|Gudang
+17-11-2026 22:47:26|BRG002|Indomie Goreng|Harga Jual|3500|4000|Admin
+17-11-2026 22:47:26|BRG002|Indomie Goreng|Harga Modal|200000|300000|Admin
