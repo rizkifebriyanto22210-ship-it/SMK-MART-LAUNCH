@@ -25,3 +25,6 @@
 18-11-2026 14:40:26|BRG010|Kopi Sachet|2000|10|20000|50000|100000|Aktif
 18-11-2026 22:02:57|BRG002|Indomie Goreng|4000|2|8000|8000|0|Aktif|0|Belum diketahui
 22-11-2026 23:21:56|BRG074|Kopi ABC Susu|2000|1|2000|2000|0|Aktif|0|Belum diketahui
+23-11-2026 08:40:23|BRG058|Teh Botol Sosro 350ml|5000|7|35000|35000|0|Aktif|0|Belum diketahui
+23-11-2026 08:44:11|BRG219|Susu Kental Manis|4000|1|4000|12000|0|Aktif|0|Belum diketahui
+23-11-2026 08:44:11|BRG108|Roti Pisang Cokelat|8000|1|8000|12000|0|Aktif|0|Belum diketahui

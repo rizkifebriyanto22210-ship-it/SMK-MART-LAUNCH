@@ -99,3 +99,15 @@
 22-11-2026|Kasirs|Login
 22-11-2026|Kasirs|Menambahkan Kopi ABC Susu sebanyak 1 ke keranjang
 22-11-2026|Kasirs|Memproses pembayaran dengan total Rp2000
+23-11-2026|Kasirs|Login
+23-11-2026|Kasirs|Login
+23-11-2026|Kasirs|Login
+23-11-2026|Kasirs|Menambahkan Bumbu Nasi Goreng sebanyak 2 ke keranjang
+23-11-2026|Kasirs|Login
+23-11-2026|Kasirs|Menambahkan Teh Botol Sosro 350ml sebanyak 7 ke keranjang
+23-11-2026|Kasirs|Memproses pembayaran dengan total Rp35000
+23-11-2026|Kasirs|Login
+23-11-2026|Kasirs|Menambahkan Susu Kental Manis sebanyak 1 ke keranjang
+23-11-2026|Kasirs|Menambahkan Roti Pisang Cokelat sebanyak 3 ke keranjang
+23-11-2026|Kasirs|Mengubah jumlah Roti Pisang Cokelat menjadi 1 saat pembayaran
+23-11-2026|Kasirs|Memproses pembayaran dengan total Rp12000

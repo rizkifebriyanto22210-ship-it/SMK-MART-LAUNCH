@@ -1086,7 +1086,7 @@ def hapus_barang():
         for barang in isi:
             data = barang.strip().split("|")
 
-            if len(data) == 6 and data[0].upper() == kode_cari:
+            if len(data) == 8 and data[0].upper() == kode_cari:
                 if data[5] == "Aktif":
                     ditemukan = True
                     nama_barang = data[1]
@@ -1147,7 +1147,7 @@ def aktifkan_barang():
             for baris in file:
                 data = baris.strip().split("|")
 
-                if len(data) == 7 and data[5] == "Tidak Aktif":
+                if len(data) == 8 and data[5] == "Tidak Aktif":
                     print(f"{data[0]} - {data[1]}")
 
                 daftar_barang.append(data)
@@ -1164,7 +1164,7 @@ def aktifkan_barang():
         nama_barang = ""
 
         for data in daftar_barang:
-            if len(data) == 7 and data[0].upper() == kode and data[5] == "Tidak Aktif":
+            if len(data) == 8 and data[0].upper() == kode and data[5] == "Tidak Aktif":
                 nama_barang = data[1]
                 ditemukan = True
                 break
@@ -1182,7 +1182,7 @@ def aktifkan_barang():
             return
 
         for data in daftar_barang:
-            if len(data) == 7 and data[0].upper() == kode:
+            if len(data) == 8 and data[0].upper() == kode:
                 data[5] = "Aktif"
                 break
 

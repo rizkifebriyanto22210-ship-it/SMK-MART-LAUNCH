@@ -60,3 +60,4 @@
 18-11-2026|Gudang|Barang masuk BRG002 - Indomie Goreng sebanyak 48 pcs | 2 dus | Modal per pcs: Rp2500
 22-11-2026|Gudang|Login
 22-11-2026|Gudang|Login
+23-11-2026|Gudang|Login

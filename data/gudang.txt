@@ -55,7 +55,7 @@ BRG054|Le Minerale 1500ml|6000|29|5|Aktif|0|Minuman
 BRG055|Club 600ml|3000|36|5|Aktif|0|Minuman
 BRG056|Cleo 600ml|3000|43|5|Aktif|0|Minuman
 BRG057|Teh Pucuk Harum 350ml|4000|50|5|Aktif|0|Minuman
-BRG058|Teh Botol Sosro 350ml|5000|57|5|Aktif|0|Minuman
+BRG058|Teh Botol Sosro 350ml|5000|50|5|Aktif|0|Minuman
 BRG059|Frestea Original|5000|23|5|Aktif|0|Minuman
 BRG060|Fruit Tea Blackcurrant|5000|30|5|Aktif|0|Minuman
 BRG061|Floridina Orange|4000|37|5|Aktif|0|Minuman
@@ -105,7 +105,7 @@ BRG104|Sari Roti Sobek Cokelat|12000|51|5|Aktif|0|Roti dan Makanan Ringan
 BRG105|Mr Bread Cokelat|7000|58|5|Aktif|0|Roti dan Makanan Ringan
 BRG106|Mr Bread Keju|7000|24|5|Aktif|0|Roti dan Makanan Ringan
 BRG107|Roti Sisir|8000|31|5|Aktif|0|Roti dan Makanan Ringan
-BRG108|Roti Pisang Cokelat|8000|38|5|Aktif|0|Roti dan Makanan Ringan
+BRG108|Roti Pisang Cokelat|8000|37|5|Aktif|0|Roti dan Makanan Ringan
 BRG109|Roti Kacang|8000|45|5|Aktif|0|Roti dan Makanan Ringan
 BRG110|Donat Mini|10000|52|5|Aktif|0|Roti dan Makanan Ringan
 BRG111|Bolu Kukus|5000|59|5|Aktif|0|Roti dan Makanan Ringan
@@ -216,7 +216,7 @@ BRG215|Bumbu Racik Tempe|2000|49|5|Aktif|0|Bumbu dan Bahan Dapur
 BRG216|Bumbu Racik Sayur Asem|2000|56|5|Aktif|0|Bumbu dan Bahan Dapur
 BRG217|Bumbu Nasi Goreng|2000|22|5|Aktif|0|Bumbu dan Bahan Dapur
 BRG218|Santan Kara 65ml|4000|29|5|Aktif|0|Bumbu dan Bahan Dapur
-BRG219|Susu Kental Manis|4000|36|5|Aktif|0|Bumbu dan Bahan Dapur
+BRG219|Susu Kental Manis|4000|35|5|Aktif|0|Bumbu dan Bahan Dapur
 BRG220|Kopi Bubuk Sachet|1500|43|5|Aktif|0|Bumbu dan Bahan Dapur
 BRG221|Teh Celup|6000|50|5|Aktif|0|Bumbu dan Bahan Dapur
 BRG222|Sirup Marjan|18000|57|5|Aktif|0|Bumbu dan Bahan Dapur
