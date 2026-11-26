@@ -111,3 +111,6 @@
 23-11-2026|Kasirs|Menambahkan Roti Pisang Cokelat sebanyak 3 ke keranjang
 23-11-2026|Kasirs|Mengubah jumlah Roti Pisang Cokelat menjadi 1 saat pembayaran
 23-11-2026|Kasirs|Memproses pembayaran dengan total Rp12000
+23-11-2026|Kasirs|Login
+26-11-2026|Kasirs|Login
+26-11-2026|Kasirs|Logout

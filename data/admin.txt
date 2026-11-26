@@ -1,2 +1,3 @@
 
 Admin|Admin|Admin123|Admin|Aktif
+Rizki|Admin2|Admin2|Admin|Aktif

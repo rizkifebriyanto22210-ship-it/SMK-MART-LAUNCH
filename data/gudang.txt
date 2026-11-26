@@ -198,7 +198,7 @@ BRG197|Cutter|5000|46|5|Aktif|0|Alat Tulis
 BRG198|Isi Staples|4000|53|5|Aktif|0|Alat Tulis
 BRG199|Map Plastik|3000|60|5|Aktif|0|Alat Tulis
 BRG200|Kertas HVS 10 Lembar|3000|26|5|Aktif|0|Alat Tulis
-BRG201|Garam Halus 250g|3000|33|5|Aktif|0|Bumbu dan Bahan Dapur
+BRG201|Garam Halus 250g|3000|81|5|Aktif|0|Bumbu dan Bahan Dapur
 BRG202|Gula Pasir 1kg|18000|40|5|Aktif|0|Bumbu dan Bahan Dapur
 BRG203|Tepung Terigu 1kg|12000|47|5|Aktif|0|Bumbu dan Bahan Dapur
 BRG204|Tepung Maizena|7000|54|5|Aktif|0|Bumbu dan Bahan Dapur
