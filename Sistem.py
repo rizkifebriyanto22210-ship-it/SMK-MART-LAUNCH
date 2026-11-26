@@ -567,7 +567,7 @@ def barang_masuk():
         for barang in isi:
             data = barang.strip().split("|")
 
-            if len(data) != 7:
+            if len(data) != 8:
                 print("Ada data barang yang formatnya tidak valid.")
                 print("Data gudang tidak diubah.")
                 return
@@ -1576,7 +1576,7 @@ def lihat_keranjang_kasir():
                     data = baris.strip().split("|")
 
                     if (
-                        len(data) == 6
+                        len(data) == 8
                         and data[0].upper() == barang[0].upper()
                         and data[5] == "Aktif"
                     ):
@@ -1997,7 +1997,7 @@ def barang_keluar():
         for baris in isi:
             data = baris.strip().split("|")
 
-            if len(data) == 7 and data[0].upper() == kode_cari and data[5] == "Aktif":
+            if len(data) == 8 and data[0].upper() == kode_cari and data[5] == "Aktif":
 
                 if ditemukan:
                     print("Kode barang terduplikasi.")
@@ -2143,7 +2143,7 @@ def laporan_aktivitas_gudang():
             for baris in data_stok:
                 data = baris.strip().split("|")
 
-                if len(data) != 5:
+                if len(data) != 8:
                     continue
 
                 try:
@@ -3217,7 +3217,7 @@ def lihat_barang_berdasarkan_status(status_dicari):
         for baris in isi:
             data = baris.strip().split("|")
 
-            if len(data) == 6 and data[5] == status_dicari:
+            if len(data) == 8 and data[5] == status_dicari:
                 ditemukan = True
 
                 print(
