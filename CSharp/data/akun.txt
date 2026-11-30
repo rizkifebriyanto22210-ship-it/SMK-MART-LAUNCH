@@ -1,3 +1,0 @@
-A001|Admin|Admin|Admin123|Admin|Aktif|2026-11-24 09:00:00|-|-
-A002|Kasirs|Kasir|Kasir123|Kasir|Aktif|2026-11-24 09:00:00|-|-
-A003|Gudang|Gudang|Gudang123|Gudang|Aktif|2026-11-24 09:00:00|-|-
