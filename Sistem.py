@@ -2,6 +2,17 @@ from datetime import datetime
 
 import msvcrt
 
+def validasi_data_barang(data):
+    """
+    Memvalidasi data gudang dengan format 9 kolom.
+    Data lama 8 kolom otomatis diberi barcode kosong.
+    """
+
+    if len(data) == 8:
+        data.append("")
+
+    return len(data) == 9
+
 DAFTAR_KATEGORI = [
     "Makanan Instan",
     "Snack dan Keripik",
@@ -329,11 +340,10 @@ def menu_kasir():
 
 
 
+
 def lihat_barang():
     print("\n========== DAFTAR BARANG SMK MART ==========")
-
     print("\nPILIH KATEGORI BARANG")
-
     print("0. Semua Kategori")
 
     for i, kategori in enumerate(DAFTAR_KATEGORI, start=1):
@@ -360,7 +370,7 @@ def lihat_barang():
             isi = file.readlines()
 
         kata_cari = input(
-            "\nCari berdasarkan kode/nama (Enter untuk semua): "
+            "\nCari berdasarkan kode/nama/barcode (Enter untuk semua): "
         ).strip().lower()
 
         daftar_per_kategori = {}
@@ -369,11 +379,15 @@ def lihat_barang():
             daftar_per_kategori[kategori] = []
 
         for barang in isi:
-            data = barang.strip().split("|")
+            data = barang.rstrip("\n").split("|")
 
-            if len(data) != 8:
+            if len(data) not in (8, 9):
                 print("Ada data barang dengan format tidak valid.")
                 continue
+
+            # Mendukung data lama 8 kolom.
+            if len(data) == 8:
+                data.append("")
 
             if data[5] != "Aktif":
                 continue
@@ -381,6 +395,7 @@ def lihat_barang():
             kategori = data[7]
             kode = data[0]
             nama = data[1]
+            barcode = data[8]
 
             if pilihan != 0 and kategori != kategori_dipilih:
                 continue
@@ -389,6 +404,7 @@ def lihat_barang():
                 kata_cari == ""
                 or kata_cari in kode.lower()
                 or kata_cari in nama.lower()
+                or kata_cari in barcode.lower()
             ):
                 if kategori not in daftar_per_kategori:
                     daftar_per_kategori[kategori] = []
@@ -398,12 +414,11 @@ def lihat_barang():
         ada_barang = False
 
         for kategori, daftar in daftar_per_kategori.items():
-
             if len(daftar) == 0:
                 continue
 
             print(f"\n[KATEGORI: {kategori.upper()}]")
-            print("-" * 85)
+            print("-" * 110)
 
             print(
                 f"{'Kode':<12}"
@@ -411,9 +426,10 @@ def lihat_barang():
                 f"{'Harga':>14}"
                 f"{'Stok':>10}"
                 f"{'Min Stok':>12}"
+                f"{'Barcode':>25}"
             )
 
-            print("-" * 85)
+            print("-" * 110)
 
             for data in daftar:
                 print(
@@ -422,11 +438,12 @@ def lihat_barang():
                     f"{int(data[2]):>14,}"
                     f"{int(data[3]):>10}"
                     f"{int(data[4]):>12}"
+                    f"{data[8]:>25}"
                 )
 
                 ada_barang = True
 
-            print("-" * 85)
+            print("-" * 110)
 
         if not ada_barang:
             print("Barang tidak ditemukan.")
@@ -439,7 +456,6 @@ def lihat_barang():
 
     except OSError as e:
         print("Terjadi kesalahan file:", e)
-
 
 def lihat_keranjang():
     print("\n========== KERANJANG PEMBELI ==========")
@@ -517,7 +533,6 @@ def lihat_riwayat_transaksi():
     except ValueError:
         print("Data riwayat transaksi tidak valid.")
 
-
 def barang_masuk():
     from decimal import Decimal
 
@@ -565,19 +580,19 @@ def barang_masuk():
         stok_baru = 0
 
         for barang in isi:
-            data = barang.strip().split("|")
+            data = barang.rstrip("\r\n").split("|")
 
-            if len(data) != 8:
+            if not validasi_data_barang(data):
                 print("Ada data barang yang formatnya tidak valid.")
                 print("Data gudang tidak diubah.")
                 return
 
-            if data[0].upper() == kode_cari:
+            if data[0].strip().upper() == kode_cari:
 
-                if data[5] == "Tidak Aktif":
+                if data[5].strip().lower() in ("nonaktif", "tidak aktif"):
                     barang_tidak_aktif = True
 
-                elif data[5] == "Aktif":
+                elif data[5].strip().lower() == "aktif":
 
                     if ditemukan:
                         print("Kode barang ditemukan lebih dari satu kali.")
@@ -608,7 +623,7 @@ def barang_masuk():
             daftar_barang.append(data)
 
         if barang_tidak_aktif:
-            print("Barang tersebut berstatus Tidak Aktif.")
+            print("Barang tersebut berstatus Nonaktif.")
             print("Aktifkan barang terlebih dahulu melalui menu Admin.")
             return
 
@@ -681,6 +696,7 @@ def barang_masuk():
             )
 
         # Memperbarui stok keseluruhan.
+        # Seluruh 9 kolom tetap dipertahankan.
         with open("data/gudang.txt", "w") as file:
             for data in daftar_barang:
                 file.write("|".join(data) + "\n")
@@ -722,7 +738,6 @@ def barang_masuk():
         print("Terjadi kesalahan file:", e)
 
 
-
 def tambah_barang():
     print("\n========== TAMBAH BARANG ==========")
 
@@ -732,50 +747,68 @@ def tambah_barang():
 
         nomor_terakhir = 0
         daftar_kode = []
+        daftar_barcode = []
 
+        # Periksa seluruh barang yang sudah tersimpan.
         for barang in isi:
-            data = barang.strip().split("|")
+            data = barang.rstrip("\r\n").split("|")
 
-            if len(data) == 8:
-                kode_lama = data[0].strip().upper()
+            if not validasi_data_barang(data):
+                print("Ada data barang yang formatnya tidak valid.")
+                return
 
-                if kode_lama.startswith("BRG"):
-                    nomor = kode_lama[3:]
+            kode_lama = data[0].strip().upper()
+            barcode_lama = data[8].strip()
 
-                    if nomor.isdigit():
-                        nomor = int(nomor)
-                        daftar_kode.append(kode_lama)
+            if kode_lama.startswith("BRG"):
+                nomor = kode_lama[3:]
 
-                        if nomor > nomor_terakhir:
-                            nomor_terakhir = nomor
+                if nomor.isdigit():
+                    nomor = int(nomor)
+                    daftar_kode.append(kode_lama)
 
-        kode = "BRG" + str(nomor_terakhir + 1).zfill(3)
+                    if nomor > nomor_terakhir:
+                        nomor_terakhir = nomor
+
+            if barcode_lama:
+                daftar_barcode.append(barcode_lama)
+
+        # Buat kode barang otomatis.
+        nomor_berikutnya = nomor_terakhir + 1
+        kode = "BRG" + str(nomor_berikutnya).zfill(3)
 
         while kode in daftar_kode:
-            nomor_terakhir += 1
-            kode = "BRG" + str(nomor_terakhir + 1).zfill(3)
+            nomor_berikutnya += 1
+            kode = "BRG" + str(nomor_berikutnya).zfill(3)
 
         print("Kode Barang Otomatis:", kode)
 
+        # Input nama.
         nama = input("Masukkan nama barang: ").strip()
 
-        if nama == "" or "|" in nama:
+        if not nama or "|" in nama:
             print("Nama barang tidak valid.")
             return
 
+        # Input harga dan stok.
         harga = int(input("Masukkan harga jual: Rp"))
         harga_modal = int(input("Masukkan harga modal: Rp"))
         stok = int(input("Masukkan stok awal: "))
         min_stok = int(input("Masukkan stok minimum: "))
 
-        if harga <= 0 or harga_modal <= 0 or stok < 0 or min_stok < 0:
-            print("Harga harus lebih dari 0 dan stok tidak boleh negatif.")
+        if harga <= 0 or harga_modal <= 0:
+            print("Harga harus lebih dari 0.")
             return
 
+        if stok < 0 or min_stok < 0:
+            print("Stok tidak boleh negatif.")
+            return
+
+        # Pilih kategori.
         print("\n========== PILIH KATEGORI ==========")
 
         for i, kategori in enumerate(DAFTAR_KATEGORI, start=1):
-            print(str(i) + ". " + kategori)
+            print(f"{i}. {kategori}")
 
         pilihan = input("Pilih nomor kategori: ").strip()
 
@@ -791,40 +824,71 @@ def tambah_barang():
 
         kategori = DAFTAR_KATEGORI[nomor_kategori - 1]
 
+        # Input barcode.
+        barcode = input(
+            "Scan/masukkan barcode (Enter jika belum ada): "
+        ).strip()
+
+        if "|" in barcode:
+            print("Barcode tidak valid.")
+            return
+
+        if barcode and barcode in daftar_barcode:
+            print("Barcode sudah digunakan barang lain.")
+            return
+
+        # Konfirmasi.
         print("\n========== KONFIRMASI BARANG ==========")
-        print("Kode Barang   :", kode)
-        print("Nama Barang   :", nama)
-        print("Harga Jual    : Rp", harga)
-        print("Harga Modal   : Rp", harga_modal)
-        print("Stok Awal     :", stok)
-        print("Stok Minimum  :", min_stok)
-        print("Kategori      :", kategori)
+        print("Kode Barang  :", kode)
+        print("Nama Barang  :", nama)
+        print("Harga Jual   : Rp", harga)
+        print("Harga Modal  : Rp", harga_modal)
+        print("Stok Awal    :", stok)
+        print("Stok Minimum :", min_stok)
+        print("Kategori     :", kategori)
+        print("Barcode      :", barcode if barcode else "Belum diatur")
 
         konfirmasi = input(
             "\nApakah kamu yakin ingin menambahkan barang? (y/n): "
         ).strip().lower()
 
-        if konfirmasi == "n":
+        if konfirmasi != "y":
             print("Penambahan barang dibatalkan.")
             return
 
-        elif konfirmasi != "y":
-            print("Pilihan tidak valid. Penambahan barang dibatalkan.")
-            return
-
-        verifikasi = input("Ketik TAMBAH untuk melanjutkan: ").strip()
+        verifikasi = input(
+            "Ketik TAMBAH untuk melanjutkan: "
+        ).strip()
 
         if verifikasi != "TAMBAH":
-            print("Verifikasi salah. Penambahan barang dibatalkan.")
+            print("Verifikasi salah. Penambahan dibatalkan.")
             return
 
+        # Susunan wajib 9 kolom.
+        data_baru = [
+            kode,
+            nama,
+            str(harga),
+            str(stok),
+            str(min_stok),
+            "Aktif",
+            str(harga_modal),
+            kategori,
+            barcode
+        ]
+
+        if len(data_baru) != 9:
+            print("Kesalahan: data barang bukan 9 kolom.")
+            return
+
+        # Simpan barang.
         with open("data/gudang.txt", "a") as file:
-            file.write(
-                kode + "|" + nama + "|" +
-                str(harga) + "|" + str(stok) + "|" +
-                str(min_stok) + "|Aktif|" +
-                str(harga_modal) + "|" + kategori + "\n"
-            )
+
+            # Cegah data baru menempel pada baris sebelumnya.
+            if isi and not isi[-1].endswith("\n"):
+                file.write("\n")
+
+            file.write("|".join(data_baru) + "\n")
 
         catat_aktivitas(
             "data/admin_aktivitas.txt",
@@ -835,16 +899,16 @@ def tambah_barang():
 
         print("\nBarang berhasil ditambahkan!")
         print("Kode Barang:", kode)
+        print("Jumlah kolom:", len(data_baru))
 
     except ValueError:
-        print("Harga, stok, dan pilihan kategori harus berupa angka yang valid.")
+        print("Harga, stok, dan pilihan kategori harus berupa angka.")
 
     except FileNotFoundError:
         print("File data/gudang.txt tidak ditemukan.")
 
     except OSError as e:
         print("Terjadi kesalahan file:", e)
-
 
 
 def edit_barang():
@@ -866,12 +930,26 @@ def edit_barang():
         ditemukan = False
         perubahan = {}
 
+        daftar_barcode = []
+
+        # Mengumpulkan barcode milik barang lain.
         for barang in isi:
             data = barang.strip().split("|")
 
-            if len(data) != 8:
+            if len(data) not in (8, 9):
                 print("Ada data barang dengan format tidak valid.")
                 return
+
+            if len(data) == 9 and data[8].strip():
+                if data[0].upper() != kode_cari:
+                    daftar_barcode.append(data[8].strip())
+
+        for barang in isi:
+            data = barang.strip().split("|")
+
+            # Data lama otomatis diberi kolom barcode kosong.
+            if len(data) == 8:
+                data.append("")
 
             if data[0].upper() == kode_cari and data[5] == "Aktif":
                 ditemukan = True
@@ -884,6 +962,7 @@ def edit_barang():
                 print("Stok minimum :", data[4])
                 print("Harga modal  : Rp", data[6])
                 print("Kategori     :", data[7])
+                print("Barcode      :", data[8] if data[8] else "-")
 
                 nama_lama = data[1]
                 harga_lama = int(data[2])
@@ -891,6 +970,7 @@ def edit_barang():
                 min_stok_lama = int(data[4])
                 modal_lama = int(data[6])
                 kategori_lama = data[7]
+                barcode_lama = data[8]
 
                 print("\nTekan Enter untuk mempertahankan data lama.")
 
@@ -904,6 +984,7 @@ def edit_barang():
                     if "|" in nama_baru:
                         print("Nama barang tidak valid.")
                         return
+
                     data[1] = nama_baru
 
                 if harga_input != "":
@@ -942,6 +1023,29 @@ def edit_barang():
 
                     data[6] = str(modal)
 
+                # INPUT BARCODE
+                print("\n========== EDIT BARCODE ==========")
+                print("Barcode lama:", barcode_lama if barcode_lama else "-")
+                print("Scan barcode baru atau ketik manual.")
+                print("Tekan Enter untuk mempertahankan barcode lama.")
+                print("Ketik HAPUS untuk menghapus barcode.")
+
+                barcode_input = input("Barcode baru: ").strip()
+
+                if barcode_input.upper() == "HAPUS":
+                    data[8] = ""
+
+                elif barcode_input != "":
+                    if "|" in barcode_input:
+                        print("Barcode tidak valid.")
+                        return
+
+                    if barcode_input in daftar_barcode:
+                        print("Barcode sudah digunakan barang lain.")
+                        return
+
+                    data[8] = barcode_input
+
                 print("\n========== UBAH KATEGORI ==========")
                 print("Kategori lama:", kategori_lama)
                 print("Tekan Enter jika tidak ingin mengubah kategori.")
@@ -978,7 +1082,9 @@ def edit_barang():
                     "modal_lama": modal_lama,
                     "modal_baru": int(data[6]),
                     "kategori_lama": kategori_lama,
-                    "kategori_baru": data[7]
+                    "kategori_baru": data[7],
+                    "barcode_lama": barcode_lama,
+                    "barcode_baru": data[8]
                 }
 
             daftar_barang.append(data)
@@ -994,6 +1100,7 @@ def edit_barang():
         print("Stok         :", perubahan["stok_lama"], "->", perubahan["stok_baru"])
         print("Stok minimum :", perubahan["min_stok_lama"], "->", perubahan["min_stok_baru"])
         print("Kategori     :", perubahan["kategori_lama"], "->", perubahan["kategori_baru"])
+        print("Barcode      :", perubahan["barcode_lama"] or "-", "->", perubahan["barcode_baru"] or "-")
 
         konfirmasi = input(
             "\nApakah kamu yakin ingin mengedit barang ini? (y/n): "
@@ -1045,6 +1152,8 @@ def edit_barang():
             "Mengedit barang " + kode_cari +
             " - " + perubahan["nama_lama"] +
             " menjadi " + perubahan["nama_baru"] +
+            " | Barcode lama: " + (perubahan["barcode_lama"] or "-") +
+            " | Barcode baru: " + (perubahan["barcode_baru"] or "-") +
             " | Harga jual lama: Rp" + str(perubahan["harga_lama"]) +
             " | Harga jual baru: Rp" + str(perubahan["harga_baru"]) +
             " | Modal lama: Rp" + str(perubahan["modal_lama"]) +
@@ -1065,7 +1174,6 @@ def edit_barang():
         print("Terjadi kesalahan file:", e)
 
 
-
 def hapus_barang():
     print("\n========== NONAKTIFKAN BARANG ==========")
 
@@ -1084,10 +1192,14 @@ def hapus_barang():
         nama_barang = ""
 
         for barang in isi:
-            data = barang.strip().split("|")
+            data = barang.rstrip("\r\n").split("|")
 
-            if len(data) == 8 and data[0].upper() == kode_cari:
-                if data[5] == "Aktif":
+            if not validasi_data_barang(data):
+                print("Format data barang tidak valid.")
+                return
+
+            if data[0].strip().upper() == kode_cari:
+                if data[5].strip().lower() == "aktif":
                     ditemukan = True
                     nama_barang = data[1]
 
@@ -1095,8 +1207,13 @@ def hapus_barang():
                     print("Kode :", data[0])
                     print("Nama :", data[1])
                     print("Stok :", data[3])
+                    print("Barcode :", data[8] if data[8] else "-")
 
-                    data[5] = "Tidak Aktif"
+                    data[5] = "Nonaktif"
+
+                else:
+                    print("Barang sudah tidak aktif.")
+                    return
 
             daftar_barang.append(data)
 
@@ -1136,6 +1253,8 @@ def hapus_barang():
     except FileNotFoundError:
         print("File data/gudang.txt tidak ditemukan.")
 
+    except OSError as e:
+        print("Terjadi kesalahan:", e)
 
 def aktifkan_barang():
     print("\n========== AKTIFKAN BARANG ==========")
@@ -1145,13 +1264,39 @@ def aktifkan_barang():
     try:
         with open("data/gudang.txt", "r") as file:
             for baris in file:
-                data = baris.strip().split("|")
+                if not baris.strip():
+                    continue
 
-                if len(data) == 8 and data[5] == "Tidak Aktif":
-                    print(f"{data[0]} - {data[1]}")
+                data = baris.rstrip("\r\n").split("|")
+
+                if not validasi_data_barang(data):
+                    print("Format data barang tidak valid.")
+                    print("Proses pengaktifan dibatalkan.")
+                    return
 
                 daftar_barang.append(data)
 
+        # Tampilkan daftar barang nonaktif.
+        print("\n========== DAFTAR BARANG NONAKTIF ==========")
+
+        ada_barang = False
+
+        for data in daftar_barang:
+            status = data[5].strip().lower()
+
+            if status in ("nonaktif", "tidak aktif"):
+                print(
+                    f"{data[0]} - {data[1]} "
+                    f"| Stok: {data[3]} "
+                    f"| Barcode: {data[8] if data[8] else '-'}"
+                )
+                ada_barang = True
+
+        if not ada_barang:
+            print("Tidak ada barang nonaktif.")
+            return
+
+        # Input kode barang.
         kode = input(
             "\nMasukkan kode barang yang ingin diaktifkan: "
         ).strip().upper()
@@ -1163,43 +1308,72 @@ def aktifkan_barang():
         ditemukan = False
         nama_barang = ""
 
+        # Cari barang berdasarkan kode.
         for data in daftar_barang:
-            if len(data) == 8 and data[0].upper() == kode and data[5] == "Tidak Aktif":
-                nama_barang = data[1]
-                ditemukan = True
-                break
+            if data[0].strip().upper() == kode:
+                if data[5].strip().lower() in ("nonaktif", "tidak aktif"):
+                    ditemukan = True
+                    nama_barang = data[1]
+                    break
 
-        if ditemukan == False:
+                elif data[5].strip().lower() == "aktif":
+                    print("Barang tersebut sudah aktif.")
+                    return
+
+        if not ditemukan:
             print("Barang tidak ditemukan atau sudah aktif.")
             return
 
+        # Konfirmasi.
+        print("\n========== KONFIRMASI PENGAKTIFAN ==========")
+        print("Kode Barang :", kode)
+        print("Nama Barang :", nama_barang)
+
         konfirmasi = input(
-            "Yakin ingin mengaktifkan barang ini? (y/n): "
+            "\nYakin ingin mengaktifkan barang ini? (y/n): "
         ).strip().lower()
 
         if konfirmasi != "y":
             print("Pengaktifan barang dibatalkan.")
             return
 
+        verifikasi = input(
+            "Ketik ulang kode barang untuk konfirmasi: "
+        ).strip().upper()
+
+        if verifikasi != kode:
+            print("Kode barang tidak cocok.")
+            print("Pengaktifan dibatalkan.")
+            return
+
+        # Ubah status menjadi Aktif.
         for data in daftar_barang:
-            if len(data) == 8 and data[0].upper() == kode:
+            if data[0].strip().upper() == kode:
                 data[5] = "Aktif"
                 break
 
+        # Simpan seluruh data dengan 9 kolom.
         with open("data/gudang.txt", "w") as file:
             for data in daftar_barang:
                 file.write("|".join(data) + "\n")
 
+        # Catat aktivitas.
         catat_aktivitas(
             "data/admin_aktivitas.txt",
             nama_pengguna_aktif,
             "Mengaktifkan barang " + kode + " - " + nama_barang
         )
 
-        print("Barang berhasil diaktifkan!")
+        print("\nBarang berhasil diaktifkan!")
+        print("Kode Barang :", kode)
+        print("Nama Barang :", nama_barang)
+        print("Status      : Aktif")
 
     except FileNotFoundError:
         print("File data/gudang.txt tidak ditemukan.")
+
+    except OSError as e:
+        print("Terjadi kesalahan file:", e)
 
 
 def kelola_akun():
@@ -1533,7 +1707,6 @@ def rincian_pembelian(daftar_keranjang):
     print(f"{'TOTAL PEMBELIAN':<47}Rp{total:>15,}")
     print("=" * 65)
 
-
 def lihat_keranjang_kasir():
     if not keranjang_kasir:
         print("\nKeranjang masih kosong.")
@@ -1567,46 +1740,60 @@ def lihat_keranjang_kasir():
                     print("Jumlah harus lebih dari 0.")
                     continue
 
+                # Baca stok gudang.
                 with open("data/gudang.txt", "r") as file:
                     isi = file.readlines()
 
                 stok = None
 
                 for baris in isi:
-                    data = baris.strip().split("|")
+                    if not baris.strip():
+                        continue
 
-                    if (
-                        len(data) == 8
-                        and data[0].upper() == barang[0].upper()
-                        and data[5] == "Aktif"
-                    ):
-                        stok = int(data[3])
+                    data = baris.rstrip("\r\n").split("|")
+
+                    if not validasi_data_barang(data):
+                        print("Format data gudang tidak valid.")
+                        stok = None
+                        break
+
+                    if data[0].strip().upper() == barang[0].strip().upper():
+                        if data[5].strip().lower() != "aktif":
+                            print("Barang sudah tidak aktif.")
+                            stok = None
+                            break
+
+                        try:
+                            stok = int(data[3])
+                        except ValueError:
+                            print("Data stok barang tidak valid.")
+                            stok = None
+
                         break
 
                 if stok is None:
-                    print("Barang tidak ditemukan atau tidak aktif.")
+                    print("Barang tidak ditemukan atau stok tidak valid.")
                     continue
 
+                # Hitung jumlah barang lain dengan kode yang sama.
                 jumlah_barang_lain = sum(
                     item[3]
                     for item in keranjang_kasir
-                    if item is not barang and item[0] == barang[0]
+                    if item is not barang
+                    and item[0].strip().upper() == barang[0].strip().upper()
                 )
 
                 if jumlah_baru + jumlah_barang_lain > stok:
                     print("Jumlah melebihi stok tersedia.")
+                    print("Stok tersedia:", stok)
                     continue
 
                 konfirmasi = input(
                     "Yakin ingin mengubah jumlah? (y/n): "
                 ).strip().lower()
 
-                if konfirmasi == "n":
+                if konfirmasi != "y":
                     print("Perubahan dibatalkan.")
-                    continue
-
-                elif konfirmasi != "y":
-                    print("Pilihan tidak valid.")
                     continue
 
                 verifikasi = input(
@@ -1628,10 +1815,16 @@ def lihat_keranjang_kasir():
 
                 print("Jumlah barang berhasil diubah!")
 
+                rincian_pembelian(keranjang_kasir)
+
             except ValueError:
                 print("Masukkan angka bulat yang valid.")
 
-            rincian_pembelian(keranjang_kasir)
+            except FileNotFoundError:
+                print("File data/gudang.txt tidak ditemukan.")
+
+            except OSError as e:
+                print("Terjadi kesalahan file:", e)
 
         elif pilihan == "2":
             try:
@@ -1647,12 +1840,8 @@ def lihat_keranjang_kasir():
                     "Yakin ingin menghapus barang ini? (y/n): "
                 ).strip().lower()
 
-                if konfirmasi == "n":
+                if konfirmasi != "y":
                     print("Penghapusan dibatalkan.")
-                    continue
-
-                elif konfirmasi != "y":
-                    print("Pilihan tidak valid.")
                     continue
 
                 verifikasi = input(
@@ -1687,8 +1876,6 @@ def lihat_keranjang_kasir():
 
         else:
             print("Pilihan tidak valid.")
-
-
 
 def lihat_stok():
     print("\n========== LAPORAN STOK BARANG ==========")
@@ -1728,13 +1915,13 @@ def lihat_stok():
             daftar_per_kategori[kategori] = []
 
         for baris in data_barang:
-            data = baris.strip().split("|")
+            data = baris.rstrip("\r\n").split("|")
 
-            if len(data) != 8:
+            if not validasi_data_barang(data):
                 print("Ada data barang yang formatnya tidak valid.")
                 continue
 
-            kategori = data[7]
+            kategori = data[7].strip()
 
             if pilihan != 0 and kategori != kategori_dipilih:
                 continue
@@ -1764,17 +1951,18 @@ def lihat_stok():
                 continue
 
             print(f"\n[KATEGORI: {kategori.upper()}]")
-            print("-" * 90)
+            print("-" * 115)
 
             print(
                 f"{'Kode':<12}"
-                f"{'Nama Barang':<27}"
-                f"{'Stok':>10}"
-                f"{'Min. Stok':>13}"
+                f"{'Nama Barang':<25}"
+                f"{'Stok':>8}"
+                f"{'Min. Stok':>12}"
                 f"{'Status':>15}"
+                f"{'Barcode':>20}"
             )
 
-            print("-" * 90)
+            print("-" * 115)
 
             for data in daftar:
                 stok = int(data[3])
@@ -1789,15 +1977,16 @@ def lihat_stok():
 
                 print(
                     f"{data[0]:<12}"
-                    f"{data[1]:<27}"
-                    f"{stok:>10}"
-                    f"{min_stok:>13}"
+                    f"{data[1]:<25}"
+                    f"{stok:>8}"
+                    f"{min_stok:>12}"
                     f"{status:>15}"
+                    f"{(data[8] if data[8] else '-'):>20}"
                 )
 
                 ada_barang = True
 
-            print("-" * 90)
+            print("-" * 115)
 
         if not ada_barang:
             print("Tidak ada barang dalam kategori tersebut.")
@@ -1841,8 +2030,9 @@ def catat_barang_masuk(kode, nama, jumlah, stok_akhir, harga_modal):
     except OSError as e:
         print(f"Gagal mencatat riwayat barang masuk: {e}")
 
-
 def lihat_riwayat_barang_masuk():
+    from decimal import Decimal, InvalidOperation
+
     print("\n========== RIWAYAT BARANG MASUK ==========")
 
     daftar_file = [
@@ -1863,7 +2053,7 @@ def lihat_riwayat_barang_masuk():
             except FileNotFoundError:
                 continue
 
-        if file_ditemukan == False:
+        if not file_ditemukan:
             print("File riwayat barang masuk belum tersedia.")
             return
 
@@ -1880,6 +2070,9 @@ def lihat_riwayat_barang_masuk():
         print("-" * 115)
 
         for baris in semua_riwayat:
+            if baris.strip() == "":
+                continue
+
             data = baris.strip().split("|")
 
             if len(data) == 5:
@@ -1887,9 +2080,18 @@ def lihat_riwayat_barang_masuk():
 
             elif len(data) == 6:
                 try:
-                    harga_modal = f"{int(data[5]):,}"
-                except ValueError:
-                    print("Harga modal pada catatan tidak valid.")
+                    nilai_modal = Decimal(data[5].strip())
+
+                    if not nilai_modal.is_finite() or nilai_modal < 0:
+                        raise InvalidOperation
+
+                    harga_modal = f"{nilai_modal:,.2f}"
+
+                except (InvalidOperation, ValueError):
+                    print(
+                        "Harga modal pada catatan tidak valid:",
+                        data[1] if len(data) > 1 else "Tidak diketahui"
+                    )
                     continue
 
             else:
@@ -1913,7 +2115,6 @@ def lihat_riwayat_barang_masuk():
     except OSError as e:
         print("Gagal membaca riwayat:", e)
 
-
 def lihat_riwayat_barang_keluar():
     print("\n========== RIWAYAT BARANG KELUAR ==========")
 
@@ -1925,14 +2126,21 @@ def lihat_riwayat_barang_keluar():
             print("Belum ada riwayat barang keluar.")
             return
 
-        print("-" * 110)
+        print("-" * 120)
         print(
-            f"{'Tanggal':<20} {'Kode':<10} {'Nama Barang':<22} "
-            f"{'Jumlah':<10} {'Stok Akhir':<12} {'Alasan'}"
+            f"{'Tanggal':<21}"
+            f"{'Kode':<10}"
+            f"{'Nama Barang':<25}"
+            f"{'Jumlah':>10}"
+            f"{'Stok Akhir':>15}"
+            f"{'Alasan':<30}"
         )
-        print("-" * 110)
+        print("-" * 120)
 
         for baris in data_barang:
+            if baris.strip() == "":
+                continue
+
             data = baris.strip().split("|")
 
             if len(data) != 6:
@@ -1947,17 +2155,21 @@ def lihat_riwayat_barang_keluar():
             alasan = data[5]
 
             print(
-                f"{tanggal:<20} {kode:<10} {nama:<22} "
-                f"{jumlah:<10} {stok_akhir:<12} {alasan}"
+                f"{tanggal:<21}"
+                f"{kode:<10}"
+                f"{nama:<25}"
+                f"{jumlah:>10}"
+                f"{stok_akhir:>15}"
+                f"{alasan:<30}"
             )
 
-        print("-" * 110)
+        print("-" * 120)
 
     except FileNotFoundError:
         print("File data/barang_keluar.txt belum tersedia.")
+
     except OSError as e:
         print("Gagal membaca riwayat barang keluar:", e)
-
 
 def barang_keluar():
     print("\n========== BARANG KELUAR ==========")
@@ -1991,45 +2203,73 @@ def barang_keluar():
 
         daftar_barang = []
         ditemukan = False
+        barang_tidak_aktif = False
         nama_barang = ""
         stok_baru = 0
 
         for baris in isi:
-            data = baris.strip().split("|")
+            data = baris.rstrip("\r\n").split("|")
 
-            if len(data) == 8 and data[0].upper() == kode_cari and data[5] == "Aktif":
+            if not validasi_data_barang(data):
+                print("Format data barang tidak valid.")
+                print("Barang keluar dibatalkan.")
+                return
 
-                if ditemukan:
-                    print("Kode barang terduplikasi.")
-                    return
+            kode_barang = data[0].strip().upper()
+            status = data[5].strip().lower()
 
-                try:
-                    stok_lama = int(data[3])
-                except ValueError:
-                    print("Data stok barang tidak valid.")
-                    return
+            if kode_barang == kode_cari:
 
-                if stok_lama < 0:
-                    print("Data stok barang tidak valid.")
-                    return
+                if status in ("nonaktif", "tidak aktif"):
+                    barang_tidak_aktif = True
 
-                if jumlah > stok_lama:
-                    print("Stok tidak mencukupi.")
-                    print("Stok tersedia:", stok_lama)
-                    return
+                elif status == "aktif":
 
-                nama_barang = data[1]
-                stok_baru = stok_lama - jumlah
-                data[3] = str(stok_baru)
-                ditemukan = True
+                    if ditemukan:
+                        print("Kode barang terduplikasi.")
+                        return
 
-                daftar_barang.append("|".join(data) + "\n")
+                    try:
+                        stok_lama = int(data[3])
+                    except ValueError:
+                        print("Data stok barang tidak valid.")
+                        return
 
-            else:
-                daftar_barang.append(baris)
+                    if stok_lama < 0:
+                        print("Data stok barang tidak valid.")
+                        return
+
+                    if jumlah > stok_lama:
+                        print("Stok tidak mencukupi.")
+                        print("Stok tersedia:", stok_lama)
+                        return
+
+                    nama_barang = data[1]
+                    stok_baru = stok_lama - jumlah
+                    data[3] = str(stok_baru)
+                    ditemukan = True
+
+            daftar_barang.append("|".join(data) + "\n")
+
+        if barang_tidak_aktif:
+            print("Barang berstatus Nonaktif.")
+            print("Aktifkan barang terlebih dahulu melalui menu Admin.")
+            return
 
         if not ditemukan:
             print("Barang aktif tidak ditemukan.")
+            return
+
+        konfirmasi = input(
+            "\nYakin ingin mengeluarkan barang? (y/n): "
+        ).strip().lower()
+
+        if konfirmasi == "n":
+            print("Barang keluar dibatalkan.")
+            return
+
+        elif konfirmasi != "y":
+            print("Pilihan tidak valid.")
             return
 
         tanggal = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
@@ -2080,70 +2320,117 @@ def catat_barang_keluar(kode, nama, jumlah, stok_akhir, alasan):
     except OSError as e:
         print("Gagal mencatat riwayat barang keluar:", e)
 
-
 def laporan_aktivitas_gudang():
     print("\n========== LAPORAN AKTIVITAS GUDANG ==========")
 
     total_barang_masuk = 0
     total_barang_keluar = 0
 
-    try:
-        with open("data/barang_masuk.txt", "r") as file:
-            data_masuk = file.readlines()
+    data_masuk = []
+    data_keluar = []
 
-        for baris in data_masuk:
-            data = baris.strip().split("|")
+    # Membaca riwayat barang masuk lama dan baru.
+    daftar_file_masuk = [
+        "data/barang_masuk.txt",
+        "data/riwayat_barang_masuk.txt"
+    ]
 
-            if len(data) == 5:
+    for nama_file in daftar_file_masuk:
+        try:
+            with open(nama_file, "r") as file:
+                isi = file.readlines()
+
+            for baris in isi:
+                if not baris.strip():
+                    continue
+
+                data = baris.rstrip("\r\n").split("|")
+
+                # Format lama 5 kolom atau format baru 6 kolom.
+                if len(data) not in (5, 6):
+                    continue
+
                 try:
-                    total_barang_masuk += int(data[3])
+                    jumlah = int(data[3])
+
+                    if jumlah < 0:
+                        continue
+
+                    total_barang_masuk += jumlah
+                    data_masuk.append(data)
+
                 except ValueError:
                     continue
 
-    except FileNotFoundError:
-        data_masuk = []
+        except FileNotFoundError:
+            continue
 
+        except OSError as e:
+            print("Gagal membaca", nama_file, ":", e)
+
+    # Membaca riwayat barang keluar.
     try:
         with open("data/barang_keluar.txt", "r") as file:
-            data_keluar = file.readlines()
+            isi = file.readlines()
 
-        for baris in data_keluar:
-            data = baris.strip().split("|")
+        for baris in isi:
+            if not baris.strip():
+                continue
+
+            data = baris.rstrip("\r\n").split("|")
 
             if len(data) == 6:
                 try:
-                    total_barang_keluar += int(data[3])
+                    jumlah = int(data[3])
+
+                    if jumlah < 0:
+                        continue
+
+                    total_barang_keluar += jumlah
+                    data_keluar.append(data)
+
                 except ValueError:
                     continue
 
     except FileNotFoundError:
-        data_keluar = []
+        pass
 
+    except OSError as e:
+        print("Gagal membaca data barang keluar:", e)
+
+    # Ringkasan aktivitas.
     print("\n--- RINGKASAN AKTIVITAS ---")
     print("Total jumlah barang masuk :", total_barang_masuk)
     print("Total jumlah barang keluar:", total_barang_keluar)
 
+    # Menampilkan stok terkini.
     print("\n--- STOK BARANG SAAT INI ---")
 
     try:
         with open("data/gudang.txt", "r") as file:
             data_stok = file.readlines()
 
-        if len(data_stok) == 0:
+        if not data_stok:
             print("Belum ada data barang.")
 
         else:
-            print("-" * 65)
+            print("-" * 85)
             print(
-                f"{'Kode':<10} {'Nama Barang':<25} "
-                f"{'Stok':<10} {'Min. Stok':<10}"
+                f"{'Kode':<10} "
+                f"{'Nama Barang':<25} "
+                f"{'Stok':<10} "
+                f"{'Min. Stok':<12} "
+                f"{'Status':<12}"
             )
-            print("-" * 65)
+            print("-" * 85)
 
             for baris in data_stok:
-                data = baris.strip().split("|")
+                if not baris.strip():
+                    continue
 
-                if len(data) != 8:
+                data = baris.rstrip("\r\n").split("|")
+
+                if not validasi_data_barang(data):
                     continue
 
                 try:
@@ -2153,45 +2440,51 @@ def laporan_aktivitas_gudang():
                     continue
 
                 print(
-                    f"{data[0]:<10} {data[1]:<25} "
-                    f"{stok:<10} {min_stok:<10}"
+                    f"{data[0]:<10} "
+                    f"{data[1]:<25} "
+                    f"{stok:<10} "
+                    f"{min_stok:<12} "
+                    f"{data[5]:<12}"
                 )
 
-            print("-" * 65)
+            print("-" * 85)
 
     except FileNotFoundError:
         print("File data/gudang.txt tidak ditemukan.")
 
+    except OSError as e:
+        print("Gagal membaca data gudang:", e)
+
+    # Riwayat barang masuk.
     print("\n--- RIWAYAT BARANG MASUK ---")
 
-    if len(data_masuk) == 0:
+    if not data_masuk:
         print("Belum ada riwayat barang masuk.")
+
     else:
-        for baris in data_masuk:
-            data = baris.strip().split("|")
+        for data in data_masuk:
+            print(
+                f"Tanggal: {data[0]} | "
+                f"Kode: {data[1]} | "
+                f"Barang: {data[2]} | "
+                f"Jumlah: {data[3]}"
+            )
 
-            if len(data) == 5:
-                print(
-                    f"Tanggal: {data[0]} | "
-                    f"Barang: {data[2]} | "
-                    f"Jumlah: {data[3]}"
-                )
-
+    # Riwayat barang keluar.
     print("\n--- RIWAYAT BARANG KELUAR ---")
 
-    if len(data_keluar) == 0:
+    if not data_keluar:
         print("Belum ada riwayat barang keluar.")
-    else:
-        for baris in data_keluar:
-            data = baris.strip().split("|")
 
-            if len(data) == 6:
-                print(
-                    f"Tanggal: {data[0]} | "
-                    f"Barang: {data[2]} | "
-                    f"Jumlah: {data[3]} | "
-                    f"Alasan: {data[5]}"
-                )
+    else:
+        for data in data_keluar:
+            print(
+                f"Tanggal: {data[0]} | "
+                f"Kode: {data[1]} | "
+                f"Barang: {data[2]} | "
+                f"Jumlah: {data[3]} | "
+                f"Alasan: {data[5]}"
+            )
 
     print("\n========== LAPORAN SELESAI ==========")
 
@@ -2341,9 +2634,8 @@ def lihat_semua_aktivitas():
 
     print("\n" + "=" * 65)
 
-
 def transaksi_penjualan():
-    from decimal import Decimal
+    from decimal import Decimal, InvalidOperation
 
     print("\n========== TRANSAKSI PENJUALAN ==========")
 
@@ -2353,315 +2645,397 @@ def transaksi_penjualan():
                 isi = file.readlines()
 
             kata_cari = input(
-                "\nMasukkan kode/nama barang: "
+                "\nMasukkan kode/nama barang atau scan barcode: "
             ).strip().lower()
 
             if kata_cari == "":
-                print("Kode/nama barang tidak boleh kosong.")
+                print("Kode/nama/barcode tidak boleh kosong.")
                 continue
 
             hasil_pencarian = []
+            barcode_cocok = None
 
             for baris in isi:
-                data = baris.strip().split("|")
+                data = baris.rstrip("\r\n").split("|")
+
+                if len(data) == 8:
+                    data.append("")
+
+                if len(data) != 9:
+                    continue
+
+                if data[5].strip().lower() != "aktif":
+                    continue
+
+                barcode = data[8].strip().lower()
+
+                if barcode and barcode == kata_cari:
+                    barcode_cocok = data
+                    break
 
                 if (
-                    len(data) == 8
-                    and data[5] == "Aktif"
-                    and (
-                        kata_cari in data[0].lower()
-                        or kata_cari in data[1].lower()
-                    )
+                    kata_cari in data[0].lower()
+                    or kata_cari in data[1].lower()
+                    or (barcode and kata_cari in barcode)
                 ):
                     hasil_pencarian.append(data)
+
+            if barcode_cocok is not None:
+                hasil_pencarian = [barcode_cocok]
 
             if not hasil_pencarian:
                 print("Barang tidak ditemukan atau tidak aktif!")
                 continue
 
-            print("\n========== HASIL PENCARIAN ==========")
+            if barcode_cocok is None:
+                print("\n========== HASIL PENCARIAN ==========")
 
-            for nomor, data in enumerate(hasil_pencarian, start=1):
-                print(
-                    f"{nomor}. {data[0]} - {data[1]} "
-                    f"| Harga: Rp{int(data[2]):,} "
-                    f"| Stok: {data[3]}"
-                )
+                for nomor, data in enumerate(hasil_pencarian, start=1):
+                    print(
+                        f"{nomor}. {data[0]} - {data[1]} "
+                        f"| Harga: Rp{int(data[2]):,} "
+                        f"| Stok: {data[3]}"
+                    )
+
+                try:
+                    nomor_pilihan = int(
+                        input("\nPilih nomor barang: ")
+                    )
+
+                    if (
+                        nomor_pilihan < 1
+                        or nomor_pilihan > len(hasil_pencarian)
+                    ):
+                        print("Nomor barang tidak valid.")
+                        continue
+
+                except ValueError:
+                    print("Masukkan nomor yang valid.")
+                    continue
+
+            else:
+                nomor_pilihan = 1
+                print("\nBarcode berhasil dikenali!")
+                print("Barang:", barcode_cocok[1])
+
+            data_pilihan = hasil_pencarian[nomor_pilihan - 1]
+
+            kode_cari = data_pilihan[0]
+            nama = data_pilihan[1]
 
             try:
-                nomor_pilihan = int(
-                    input("\nPilih nomor barang: ")
-                )
+                harga = int(data_pilihan[2])
+                stok = int(data_pilihan[3])
 
-                if (
-                    nomor_pilihan < 1
-                    or nomor_pilihan > len(hasil_pencarian)
-                ):
-                    print("Nomor barang tidak valid.")
+                if harga < 0 or stok < 0:
+                    print("Data harga atau stok tidak valid.")
                     continue
 
             except ValueError:
-                print("Masukkan nomor yang valid.")
+                print("Data harga atau stok barang tidak valid.")
                 continue
 
-            kode_pilihan = hasil_pencarian[nomor_pilihan - 1][0]
+            print("\n========== RINCIAN BARANG ==========")
+            print("Kode barang  :", kode_cari)
+            print("Nama barang  :", nama)
+            print(f"Harga        : Rp{harga:,}")
+            print("Stok tersedia:", stok)
 
-            ditemukan = False
+            barang_di_keranjang = None
 
-            for baris in isi:
-                data = baris.strip().split("|")
+            for item in keranjang_kasir:
+                if item[0].upper() == kode_cari.upper():
+                    barang_di_keranjang = item
+                    break
 
-                if (
-                    len(data) == 8
-                    and data[5] == "Aktif"
-                    and data[0].upper() == kode_pilihan.upper()
-                ):
-                    ditemukan = True
+            # =====================================
+            # SCAN BARCODE: OTOMATIS TAMBAH 1
+            # =====================================
 
-                    kode_cari = data[0]
-                    nama = data[1]
-                    harga = int(data[2])
-                    stok = int(data[3])
+            if barcode_cocok is not None:
 
-                    print("\n========== RINCIAN BARANG ==========")
-                    print("Kode barang  :", kode_cari)
-                    print("Nama barang  :", nama)
-                    print(f"Harga        : Rp{harga:,}")
-                    print("Stok tersedia:", stok)
+                if stok <= 0:
+                    print("Stok barang habis!")
 
-                    barang_di_keranjang = None
+                elif barang_di_keranjang is not None:
 
-                    for item in keranjang_kasir:
-                        if item[0].upper() == kode_cari.upper():
-                            barang_di_keranjang = item
-                            break
+                    jumlah_baru = barang_di_keranjang[3] + 1
 
-                    if barang_di_keranjang is not None:
-                        print("\nBarang sudah ada di keranjang.")
-                        print("Jumlah sebelumnya:", barang_di_keranjang[3])
-
-                        print("\n1. Ubah jumlah barang")
-                        print("2. Tambahkan jumlah barang")
-                        print("3. Kembali")
-
-                        pilihan = input("Pilih menu: ").strip()
-
-                        if pilihan == "1":
-                            try:
-                                jumlah_baru = int(
-                                    input("Masukkan jumlah baru (0 untuk menghapus): ")
-                                )
-
-                                if jumlah_baru < 0:
-                                    print("Jumlah tidak boleh negatif.")
-                                    break
-
-                                if jumlah_baru == 0:
-                                    konfirmasi = input(
-                                        "Yakin ingin menghapus barang ini? (y/n): "
-                                    ).strip().lower()
-
-                                    if konfirmasi == "y":
-                                        verifikasi = input(
-                                            "Ketik HAPUS untuk melanjutkan: "
-                                        ).strip()
-
-                                        if verifikasi == "HAPUS":
-                                            keranjang_kasir.remove(
-                                                barang_di_keranjang
-                                            )
-
-                                            catat_aktivitas(
-                                                "data/kasir_aktivitas.txt",
-                                                nama_pengguna_aktif,
-                                                "Menghapus " + nama +
-                                                " dari keranjang"
-                                            )
-
-                                            print("Barang berhasil dihapus.")
-
-                                        else:
-                                            print("Verifikasi salah.")
-
-                                    elif konfirmasi == "n":
-                                        print("Penghapusan dibatalkan.")
-                                    else:
-                                        print("Pilihan tidak valid.")
-
-                                    break
-
-                                if jumlah_baru > stok:
-                                    print("Jumlah melebihi stok tersedia.")
-                                    print("Stok tersedia:", stok)
-                                    break
-
-                                konfirmasi = input(
-                                    "Yakin ingin mengubah jumlah? (y/n): "
-                                ).strip().lower()
-
-                                if konfirmasi == "n":
-                                    print("Perubahan dibatalkan.")
-                                    break
-
-                                elif konfirmasi != "y":
-                                    print("Pilihan tidak valid.")
-                                    break
-
-                                verifikasi = input(
-                                    "Ketik EDIT untuk melanjutkan: "
-                                ).strip()
-
-                                if verifikasi != "EDIT":
-                                    print("Verifikasi salah.")
-                                    break
-
-                                barang_di_keranjang[3] = jumlah_baru
-
-                                catat_aktivitas(
-                                    "data/kasir_aktivitas.txt",
-                                    nama_pengguna_aktif,
-                                    "Mengubah jumlah " + nama +
-                                    " menjadi " + str(jumlah_baru)
-                                )
-
-                                print("Jumlah barang berhasil diubah.")
-
-                            except ValueError:
-                                print("Masukkan angka bulat yang valid.")
-
-                        elif pilihan == "2":
-                            try:
-                                tambahan = int(
-                                    input("Masukkan jumlah tambahan: ")
-                                )
-
-                                if tambahan <= 0:
-                                    print("Jumlah harus lebih dari 0.")
-                                    break
-
-                                jumlah_baru = (
-                                    barang_di_keranjang[3] + tambahan
-                                )
-
-                                if jumlah_baru > stok:
-                                    print("Jumlah melebihi stok tersedia.")
-                                    print("Stok tersedia:", stok)
-                                    break
-
-                                konfirmasi = input(
-                                    "Yakin ingin menambahkan jumlah? (y/n): "
-                                ).strip().lower()
-
-                                if konfirmasi == "n":
-                                    print("Penambahan dibatalkan.")
-                                    break
-
-                                elif konfirmasi != "y":
-                                    print("Pilihan tidak valid.")
-                                    break
-
-                                verifikasi = input(
-                                    "Ketik EDIT untuk melanjutkan: "
-                                ).strip()
-
-                                if verifikasi != "EDIT":
-                                    print("Verifikasi salah.")
-                                    break
-
-                                barang_di_keranjang[3] = jumlah_baru
-
-                                catat_aktivitas(
-                                    "data/kasir_aktivitas.txt",
-                                    nama_pengguna_aktif,
-                                    "Menambahkan jumlah " + nama +
-                                    " menjadi " + str(jumlah_baru)
-                                )
-
-                                print("Jumlah barang berhasil ditambahkan.")
-
-                            except ValueError:
-                                print("Masukkan angka bulat yang valid.")
-
-                        elif pilihan == "3":
-                            print("Kembali.")
-
-                        else:
-                            print("Pilihan tidak valid.")
+                    if jumlah_baru > stok:
+                        print("Stok tidak mencukupi.")
+                        print("Stok tersedia:", stok)
+                        print(
+                            "Jumlah di keranjang:",
+                            barang_di_keranjang[3]
+                        )
 
                     else:
-                        try:
-                            jumlah = int(input("Masukkan jumlah: "))
+                        barang_di_keranjang[3] = jumlah_baru
 
-                            if jumlah <= 0:
-                                print("Jumlah harus lebih dari 0.")
-                                break
+                        print("\nBarang berhasil ditambahkan!")
+                        print("Jumlah sekarang:", jumlah_baru)
 
-                            if jumlah > stok:
-                                print("Jumlah melebihi stok tersedia.")
-                                print("Stok tersedia:", stok)
-                                break
+                        catat_aktivitas(
+                            "data/kasir_aktivitas.txt",
+                            nama_pengguna_aktif,
+                            "Scan barcode " + kode_cari +
+                            " - " + nama +
+                            " | Jumlah sekarang: " + str(jumlah_baru)
+                        )
 
+                else:
+                    keranjang_kasir.append(
+                        [kode_cari, nama, harga, 1, 0]
+                    )
+
+                    print("\nBarang berhasil masuk keranjang!")
+                    print("Jumlah sekarang: 1")
+
+                    catat_aktivitas(
+                        "data/kasir_aktivitas.txt",
+                        nama_pengguna_aktif,
+                        "Scan barcode " + kode_cari +
+                        " - " + nama +
+                        " sebanyak 1 ke keranjang"
+                    )
+
+            # =====================================
+            # PENCARIAN MANUAL
+            # =====================================
+
+            elif barang_di_keranjang is not None:
+
+                print("\nBarang sudah ada di keranjang.")
+                print("Jumlah sebelumnya:", barang_di_keranjang[3])
+
+                print("\n1. Ubah jumlah barang")
+                print("2. Tambahkan jumlah barang")
+                print("3. Kembali")
+
+                pilihan = input("Pilih menu: ").strip()
+
+                if pilihan == "1":
+                    try:
+                        jumlah_baru = int(
+                            input(
+                                "Masukkan jumlah baru (0 untuk menghapus): "
+                            )
+                        )
+
+                        if jumlah_baru < 0:
+                            print("Jumlah tidak boleh negatif.")
+                            continue
+
+                        if jumlah_baru == 0:
                             konfirmasi = input(
-                                "Yakin ingin menambahkan barang? (y/n): "
+                                "Yakin ingin menghapus barang ini? (y/n): "
                             ).strip().lower()
 
-                            if konfirmasi == "n":
-                                print("Penambahan barang dibatalkan.")
-                                break
+                            if konfirmasi != "y":
+                                print("Penghapusan dibatalkan.")
+                                continue
 
-                            elif konfirmasi != "y":
-                                print("Pilihan tidak valid.")
-                                break
+                            verifikasi = input(
+                                "Ketik HAPUS untuk melanjutkan: "
+                            ).strip()
 
-                            keranjang_kasir.append(
-                                [
-                                    kode_cari,
-                                    nama,
-                                    harga,
-                                    jumlah,
-                                    0
-                                ]
+                            if verifikasi != "HAPUS":
+                                print("Verifikasi salah.")
+                                continue
+
+                            keranjang_kasir.remove(
+                                barang_di_keranjang
                             )
 
                             catat_aktivitas(
                                 "data/kasir_aktivitas.txt",
                                 nama_pengguna_aktif,
-                                "Menambahkan " + nama +
-                                " sebanyak " + str(jumlah) +
-                                " ke keranjang"
+                                "Menghapus " + nama +
+                                " dari keranjang"
                             )
 
-                            print("Barang berhasil ditambahkan!")
+                            print("Barang berhasil dihapus.")
+                            continue
 
-                        except ValueError:
-                            print("Masukkan angka bulat yang valid.")
+                        if jumlah_baru > stok:
+                            print("Jumlah melebihi stok tersedia.")
+                            print("Stok tersedia:", stok)
+                            continue
 
-                    break
+                        konfirmasi = input(
+                            "Yakin ingin mengubah jumlah? (y/n): "
+                        ).strip().lower()
 
-            if not ditemukan:
-                print("Barang tidak ditemukan atau tidak aktif!")
-                continue
+                        if konfirmasi != "y":
+                            print("Perubahan dibatalkan.")
+                            continue
 
-            if not keranjang_kasir:
-                print("Keranjang masih kosong.")
-            else:
-                tambah_lagi = input(
-                    "\nApakah ingin menambahkan barang lagi? (y/n): "
-                ).strip().lower()
+                        verifikasi = input(
+                            "Ketik EDIT untuk melanjutkan: "
+                        ).strip()
 
-                if tambah_lagi == "y":
-                    continue
+                        if verifikasi != "EDIT":
+                            print("Verifikasi salah.")
+                            continue
 
-                elif tambah_lagi == "n":
-                    break
+                        barang_di_keranjang[3] = jumlah_baru
+
+                        catat_aktivitas(
+                            "data/kasir_aktivitas.txt",
+                            nama_pengguna_aktif,
+                            "Mengubah jumlah " + nama +
+                            " menjadi " + str(jumlah_baru)
+                        )
+
+                        print("Jumlah barang berhasil diubah.")
+
+                    except ValueError:
+                        print("Masukkan angka bulat yang valid.")
+
+                elif pilihan == "2":
+                    try:
+                        tambahan = int(
+                            input("Masukkan jumlah tambahan: ")
+                        )
+
+                        if tambahan <= 0:
+                            print("Jumlah harus lebih dari 0.")
+                            continue
+
+                        jumlah_baru = (
+                            barang_di_keranjang[3] + tambahan
+                        )
+
+                        if jumlah_baru > stok:
+                            print("Jumlah melebihi stok tersedia.")
+                            print("Stok tersedia:", stok)
+                            continue
+
+                        konfirmasi = input(
+                            "Yakin ingin menambahkan jumlah? (y/n): "
+                        ).strip().lower()
+
+                        if konfirmasi != "y":
+                            print("Penambahan dibatalkan.")
+                            continue
+
+                        verifikasi = input(
+                            "Ketik EDIT untuk melanjutkan: "
+                        ).strip()
+
+                        if verifikasi != "EDIT":
+                            print("Verifikasi salah.")
+                            continue
+
+                        barang_di_keranjang[3] = jumlah_baru
+
+                        catat_aktivitas(
+                            "data/kasir_aktivitas.txt",
+                            nama_pengguna_aktif,
+                            "Menambahkan jumlah " + nama +
+                            " menjadi " + str(jumlah_baru)
+                        )
+
+                        print("Jumlah barang berhasil ditambahkan.")
+
+                    except ValueError:
+                        print("Masukkan angka bulat yang valid.")
+
+                elif pilihan == "3":
+                    print("Kembali.")
 
                 else:
                     print("Pilihan tidak valid.")
                     continue
 
+            # =====================================
+            # BARANG BARU DARI PENCARIAN MANUAL
+            # =====================================
+
+            else:
+                try:
+                    jumlah = int(input("Masukkan jumlah: "))
+
+                    if jumlah <= 0:
+                        print("Jumlah harus lebih dari 0.")
+                        continue
+
+                    if jumlah > stok:
+                        print("Jumlah melebihi stok tersedia.")
+                        print("Stok tersedia:", stok)
+                        continue
+
+                    konfirmasi = input(
+                        "Yakin ingin menambahkan barang? (y/n): "
+                    ).strip().lower()
+
+                    if konfirmasi != "y":
+                        print("Penambahan barang dibatalkan.")
+                        continue
+
+                    keranjang_kasir.append(
+                        [kode_cari, nama, harga, jumlah, 0]
+                    )
+
+                    catat_aktivitas(
+                        "data/kasir_aktivitas.txt",
+                        nama_pengguna_aktif,
+                        "Menambahkan " + nama +
+                        " sebanyak " + str(jumlah) +
+                        " ke keranjang"
+                    )
+
+                    print("Barang berhasil ditambahkan!")
+
+                except ValueError:
+                    print("Masukkan angka bulat yang valid.")
+                    continue
+
+            # =====================================
+            # PILIH LANJUT SCAN ATAU PEMBAYARAN
+            # =====================================
+
+            if not keranjang_kasir:
+                print("Keranjang masih kosong.")
+            else:
+                print("\n========== KERANJANG ==========")
+
+                total_sementara = 0
+
+                for nomor, item in enumerate(
+                    keranjang_kasir, start=1
+                ):
+                    subtotal = item[2] * item[3]
+                    total_sementara += subtotal
+
+                    print(
+                        f"{nomor}. {item[1]} | "
+                        f"{item[3]} x Rp{item[2]:,} | "
+                        f"Subtotal: Rp{subtotal:,}"
+                    )
+
+                print(f"Total sementara: Rp{total_sementara:,}")
+
+            tambah_lagi = input(
+                "\nScan/tambahkan barang lagi? (y/n): "
+            ).strip().lower()
+
+            if tambah_lagi == "y":
+                continue
+
+            elif tambah_lagi == "n":
+                break
+
+            else:
+                print("Pilihan tidak valid.")
+
         if not keranjang_kasir:
             print("Tidak ada barang untuk diproses.")
             return
+
+        # =====================================
+        # PEMBAYARAN
+        # =====================================
 
         while True:
             total = 0
@@ -2673,7 +3047,9 @@ def transaksi_penjualan():
             print("               RINCIAN BELANJA")
             print("=" * 48)
 
-            for nomor, barang in enumerate(keranjang_kasir, start=1):
+            for nomor, barang in enumerate(
+                keranjang_kasir, start=1
+            ):
                 subtotal = barang[2] * barang[3]
                 total += subtotal
 
@@ -2692,7 +3068,9 @@ def transaksi_penjualan():
             while True:
                 try:
                     uang = int(
-                        input("Masukkan uang pembayaran (0 untuk batal): Rp")
+                        input(
+                            "Masukkan uang pembayaran (0 untuk batal): Rp"
+                        )
                     )
 
                     if uang == 0:
@@ -2700,11 +3078,11 @@ def transaksi_penjualan():
                         print("Keranjang tetap tersimpan.")
                         return
 
-                    elif uang < 0:
+                    if uang < 0:
                         print("Uang pembayaran tidak boleh negatif.")
+                        continue
 
-                    else:
-                        break
+                    break
 
                 except ValueError:
                     print("Masukkan angka bulat yang valid.")
@@ -2770,10 +3148,16 @@ def transaksi_penjualan():
                     print("Pilihan tidak valid.")
                     continue
 
+            # =====================================
+            # EDIT KERANJANG SAAT PEMBAYARAN
+            # =====================================
+
             if ubah_keranjang:
                 print("\n========== UBAH BARANG ==========")
 
-                for nomor, barang in enumerate(keranjang_kasir, start=1):
+                for nomor, barang in enumerate(
+                    keranjang_kasir, start=1
+                ):
                     subtotal = barang[2] * barang[3]
 
                     print(
@@ -2784,45 +3168,50 @@ def transaksi_penjualan():
 
                 try:
                     nomor_barang = int(
-                        input("\nPilih nomor barang yang ingin diubah: ")
+                        input(
+                            "\nPilih nomor barang yang ingin diubah: "
+                        )
                     )
 
-                    if nomor_barang < 1 or nomor_barang > len(keranjang_kasir):
+                    if (
+                        nomor_barang < 1
+                        or nomor_barang > len(keranjang_kasir)
+                    ):
                         print("Nomor barang tidak valid.")
                         continue
 
-                    barang_dipilih = keranjang_kasir[nomor_barang - 1]
+                    barang_dipilih = keranjang_kasir[
+                        nomor_barang - 1
+                    ]
 
                     print("\nBarang dipilih:", barang_dipilih[1])
                     print("Jumlah sekarang:", barang_dipilih[3])
 
                     jumlah_baru = int(
-                        input("Masukkan jumlah baru (0 untuk menghapus): ")
+                        input(
+                            "Masukkan jumlah baru (0 untuk menghapus): "
+                        )
                     )
 
                     if jumlah_baru < 0:
                         print("Jumlah tidak boleh negatif.")
                         continue
 
+                    konfirmasi = input(
+                        "Yakin ingin melanjutkan perubahan? (y/n): "
+                    ).strip().lower()
+
+                    if konfirmasi != "y":
+                        print("Perubahan dibatalkan.")
+                        continue
+
                     if jumlah_baru == 0:
-                        konfirmasi = input(
-                            "Yakin ingin menghapus barang ini? (y/n): "
-                        ).strip().lower()
-
-                        if konfirmasi == "n":
-                            print("Penghapusan dibatalkan.")
-                            continue
-
-                        elif konfirmasi != "y":
-                            print("Pilihan tidak valid.")
-                            continue
-
                         verifikasi = input(
                             "Ketik HAPUS untuk melanjutkan: "
                         ).strip()
 
                         if verifikasi != "HAPUS":
-                            print("Verifikasi salah. Penghapusan dibatalkan.")
+                            print("Verifikasi salah.")
                             continue
 
                         keranjang_kasir.remove(barang_dipilih)
@@ -2837,56 +3226,56 @@ def transaksi_penjualan():
                         print("Barang berhasil dihapus.")
 
                     else:
-                        konfirmasi = input(
-                            "Yakin ingin mengubah jumlah barang? (y/n): "
-                        ).strip().lower()
-
-                        if konfirmasi == "n":
-                            print("Perubahan dibatalkan.")
-                            continue
-
-                        elif konfirmasi != "y":
-                            print("Pilihan tidak valid.")
-                            continue
-
                         verifikasi = input(
                             "Ketik EDIT untuk melanjutkan: "
                         ).strip()
 
                         if verifikasi != "EDIT":
-                            print("Verifikasi salah. Perubahan dibatalkan.")
+                            print("Verifikasi salah.")
                             continue
 
                         with open("data/gudang.txt", "r") as file:
-                            isi = file.readlines()
+                            isi_gudang = file.readlines()
 
                         stok_tersedia = None
 
-                        for baris in isi:
-                            data = baris.strip().split("|")
+                        for baris in isi_gudang:
+                            data = baris.rstrip("\r\n").split("|")
+
+                            if len(data) == 8:
+                                data.append("")
+
+                            if len(data) != 9:
+                                continue
 
                             if (
-                                len(data) == 8
-                                and data[0].upper() == barang_dipilih[0].upper()
-                                and data[5] == "Aktif"
+                                data[0].upper()
+                                == barang_dipilih[0].upper()
+                                and data[5].strip().lower() == "aktif"
                             ):
                                 stok_tersedia = int(data[3])
                                 break
 
                         if stok_tersedia is None:
-                            print("Barang tidak ditemukan atau sudah tidak aktif.")
+                            print(
+                                "Barang tidak ditemukan atau sudah tidak aktif."
+                            )
                             continue
 
                         jumlah_barang_lain = 0
 
                         for item in keranjang_kasir:
                             if (
-                                item[0].upper() == barang_dipilih[0].upper()
+                                item[0].upper()
+                                == barang_dipilih[0].upper()
                                 and item is not barang_dipilih
                             ):
                                 jumlah_barang_lain += item[3]
 
-                        if jumlah_baru + jumlah_barang_lain > stok_tersedia:
+                        if (
+                            jumlah_baru + jumlah_barang_lain
+                            > stok_tersedia
+                        ):
                             print("Jumlah melebihi stok tersedia.")
                             print("Stok tersedia:", stok_tersedia)
                             continue
@@ -2912,18 +3301,18 @@ def transaksi_penjualan():
 
                 continue
 
+            # =====================================
+            # KONFIRMASI PEMBAYARAN
+            # =====================================
+
             konfirmasi = input(
                 "\nApakah yakin ingin menyelesaikan pembayaran? (y/n): "
             ).strip().lower()
 
-            if konfirmasi == "n":
+            if konfirmasi != "y":
                 print("Pembayaran dibatalkan.")
                 print("Keranjang tetap tersimpan.")
                 return
-
-            elif konfirmasi != "y":
-                print("Pilihan tidak valid.")
-                continue
 
             verifikasi = input(
                 "Ketik BAYAR untuk menyelesaikan pembayaran: "
@@ -2932,6 +3321,10 @@ def transaksi_penjualan():
             if verifikasi != "BAYAR":
                 print("Verifikasi salah. Pembayaran dibatalkan.")
                 return
+
+            # =====================================
+            # MEMBACA DATA GUDANG DAN RESTOCK
+            # =====================================
 
             with open("data/gudang.txt", "r") as file:
                 isi = file.readlines()
@@ -2942,16 +3335,23 @@ def transaksi_penjualan():
             daftar_barang = []
 
             for baris in isi:
-                data = baris.strip().split("|")
+                data = baris.rstrip("\r\n").split("|")
 
-                if len(data) != 8:
+                if len(data) == 8:
+                    data.append("")
+
+                if len(data) != 9:
                     print("Ada data barang dengan format tidak valid.")
                     print("Pembayaran dibatalkan.")
                     return
 
                 try:
-                    int(data[2])
-                    int(data[3])
+                    harga_barang = int(data[2])
+                    stok_barang = int(data[3])
+
+                    if harga_barang < 0 or stok_barang < 0:
+                        print("Data harga atau stok gudang tidak valid.")
+                        return
 
                 except ValueError:
                     print("Data harga atau stok gudang tidak valid.")
@@ -2967,7 +3367,7 @@ def transaksi_penjualan():
 
                 data = baris.strip().split("|")
 
-                if data[0] == "tanggal":
+                if data[0].lower() == "tanggal":
                     continue
 
                 if len(data) != 9:
@@ -2988,37 +3388,45 @@ def transaksi_penjualan():
                         or sisa_stok > jumlah_masuk
                         or harga_dus < 0
                         or isi_per_dus < 0
+                        or not modal_per_pcs.is_finite()
                         or modal_per_pcs < 0
                     ):
                         print("Ada data restock yang tidak valid.")
                         return
 
-                except ValueError:
+                except (ValueError, InvalidOperation):
                     print("Ada angka yang tidak valid di restock.txt.")
                     return
 
                 daftar_restock.append(data)
 
+            # =====================================
+            # VALIDASI STOK DAN RESTOCK
+            # =====================================
+
             for barang in keranjang_kasir:
                 kode = barang[0].upper()
-                jumlah_total = 0
-
-                for barang_lain in keranjang_kasir:
-                    if barang_lain[0].upper() == kode:
-                        jumlah_total += barang_lain[3]
+                jumlah_total = sum(
+                    item[3]
+                    for item in keranjang_kasir
+                    if item[0].upper() == kode
+                )
 
                 data_gudang = None
 
                 for data in daftar_barang:
                     if data[0].upper() == kode:
+                        if data_gudang is not None:
+                            print("Kode barang terduplikasi di gudang.")
+                            return
+
                         data_gudang = data
-                        break
 
                 if data_gudang is None:
                     print("Barang", barang[1], "tidak ditemukan di gudang.")
                     return
 
-                if data_gudang[5] != "Aktif":
+                if data_gudang[5].strip().lower() != "aktif":
                     print("Barang", barang[1], "sudah tidak aktif.")
                     return
 
@@ -3043,6 +3451,10 @@ def transaksi_penjualan():
                     print("Stok restock:", total_sisa_restock)
                     print("Pembayaran dibatalkan agar data tidak rusak.")
                     return
+
+            # =====================================
+            # PERHITUNGAN MODAL FIFO
+            # =====================================
 
             hasil_modal = []
 
@@ -3072,9 +3484,10 @@ def transaksi_penjualan():
 
                         modal_batch = Decimal(batch[7])
 
-                        batch[4] = str(sisa_batch - jumlah_diambil)
+                        batch[4] = str(
+                            sisa_batch - jumlah_diambil
+                        )
 
-                        # Modal 0 berarti belum diketahui.
                         if modal_batch <= 0:
                             modal_diketahui = False
                         else:
@@ -3096,23 +3509,32 @@ def transaksi_penjualan():
                     status_modal = "Belum diketahui"
 
                 hasil_modal.append(
-                    [
-                        modal_total,
-                        status_modal
-                    ]
+                    [modal_total, status_modal]
                 )
 
-            for data in daftar_barang:
-                jumlah_total = 0
+            # =====================================
+            # PENGURANGAN STOK GUDANG
+            # =====================================
 
-                for barang in keranjang_kasir:
-                    if barang[0].upper() == data[0].upper():
-                        jumlah_total += barang[3]
+            for data in daftar_barang:
+                jumlah_total = sum(
+                    barang[3]
+                    for barang in keranjang_kasir
+                    if barang[0].upper() == data[0].upper()
+                )
 
                 if jumlah_total > 0:
-                    data[3] = str(int(data[3]) - jumlah_total)
+                    data[3] = str(
+                        int(data[3]) - jumlah_total
+                    )
 
-            tanggal = datetime.now().strftime("%d-%m-%Y %H:%M:%S")
+            tanggal = datetime.now().strftime(
+                "%d-%m-%Y %H:%M:%S"
+            )
+
+            # =====================================
+            # SIMPAN RIWAYAT TRANSAKSI
+            # =====================================
 
             with open("data/riwayat.txt", "a") as file:
                 for nomor, barang in enumerate(keranjang_kasir):
@@ -3134,6 +3556,10 @@ def transaksi_penjualan():
                         status_modal + "\n"
                     )
 
+            # =====================================
+            # SIMPAN RESTOCK
+            # =====================================
+
             with open("data/restock.txt", "w") as file:
                 file.write(
                     "tanggal|kode|nama|jumlah_masuk|sisa_stok|"
@@ -3143,15 +3569,27 @@ def transaksi_penjualan():
                 for data in daftar_restock:
                     file.write("|".join(data) + "\n")
 
+            # =====================================
+            # SIMPAN GUDANG 9 KOLOM
+            # =====================================
+
             with open("data/gudang.txt", "w") as file:
                 for data in daftar_barang:
                     file.write("|".join(data) + "\n")
+
+            # =====================================
+            # CATAT AKTIVITAS
+            # =====================================
 
             catat_aktivitas(
                 "data/kasir_aktivitas.txt",
                 nama_pengguna_aktif,
                 "Memproses pembayaran dengan total Rp" + str(total)
             )
+
+            # =====================================
+            # CETAK STRUK
+            # =====================================
 
             kembalian = uang - total
 
@@ -3195,7 +3633,9 @@ def transaksi_penjualan():
         print("Data barang atau transaksi tidak valid.")
 
     except FileNotFoundError:
-        print("File data/gudang.txt atau data/restock.txt tidak ditemukan.")
+        print(
+            "File data/gudang.txt atau data/restock.txt tidak ditemukan."
+        )
 
     except OSError as e:
         print("Terjadi kesalahan saat menyimpan data:", e)
@@ -3206,40 +3646,75 @@ def lihat_barang_berdasarkan_status(status_dicari):
         with open("data/gudang.txt", "r") as file:
             isi = file.readlines()
 
-        print("\n========== DAFTAR BARANG " + status_dicari.upper() + " ==========")
+        status_target = status_dicari.strip().lower()
+
+        print(
+            "\n========== DAFTAR BARANG "
+            + status_dicari.upper()
+            + " =========="
+        )
 
         ditemukan = False
 
-        print("-" * 75)
-        print(f"{'Kode':<12}{'Nama Barang':<25}{'Harga':>12}{'Stok':>10}{'Min Stok':>12}")
-        print("-" * 75)
+        print("-" * 100)
+        print(
+            f"{'Kode':<10}"
+            f"{'Nama Barang':<25}"
+            f"{'Harga':>12}"
+            f"{'Stok':>10}"
+            f"{'Min Stok':>12}"
+            f"{'Barcode':>20}"
+        )
+        print("-" * 100)
 
         for baris in isi:
-            data = baris.strip().split("|")
+            if not baris.strip():
+                continue
 
-            if len(data) == 8 and data[5] == status_dicari:
-                ditemukan = True
+            data = baris.rstrip("\r\n").split("|")
 
-                print(
-                    f"{data[0]:<12}"
-                    f"{data[1]:<25}"
-                    f"{int(data[2]):>12,}"
-                    f"{data[3]:>10}"
-                    f"{data[4]:>12}"
-                )
+            if not validasi_data_barang(data):
+                print("Ada data barang dengan format tidak valid.")
+                continue
 
-        print("-" * 75)
+            status_barang = data[5].strip().lower()
 
-        if ditemukan == False:
-            print("Belum ada barang dengan status", status_dicari + ".")
+            if status_barang != status_target:
+                continue
+
+            try:
+                harga = int(data[2])
+                stok = int(data[3])
+                min_stok = int(data[4])
+
+            except ValueError:
+                print("Data barang", data[0], "tidak valid.")
+                continue
+
+            ditemukan = True
+
+            print(
+                f"{data[0]:<10}"
+                f"{data[1]:<25}"
+                f"{harga:>12,}"
+                f"{stok:>10}"
+                f"{min_stok:>12}"
+                f"{(data[8] if data[8] else '-'):>20}"
+            )
+
+        print("-" * 100)
+
+        if not ditemukan:
+            print(
+                "Belum ada barang dengan status",
+                status_dicari + "."
+            )
 
     except FileNotFoundError:
         print("File data/gudang.txt tidak ditemukan.")
 
-    except ValueError:
-        print("Data barang di gudang tidak valid.")
-
-
+    except OSError as e:
+        print("Terjadi kesalahan saat membaca data:", e)
 
 def lihat_semua_barang():
     print("\n========== DAFTAR SELURUH BARANG ==========")
@@ -3274,14 +3749,18 @@ def lihat_semua_barang():
         for kategori in DAFTAR_KATEGORI:
             daftar_per_kategori[kategori] = []
 
-        for baris in isi:
-            data = baris.strip().split("|")
+        for nomor, baris in enumerate(isi, start=1):
+            data = baris.rstrip("\r\n").split("|")
 
-            if len(data) != 8:
-                print("Ada data barang dengan format tidak valid.")
+            if not validasi_data_barang(data):
+                print(
+                    f"Format barang pada baris {nomor} "
+                    "tidak valid."
+                )
                 continue
 
-            kategori = data[7]
+            # Data lama 8 kolom akan mendapat barcode kosong.
+            kategori = data[7].strip()
 
             if pilihan != 0 and kategori != kategori_dipilih:
                 continue
@@ -3295,11 +3774,11 @@ def lihat_semua_barang():
 
         for kategori, daftar in daftar_per_kategori.items():
 
-            if len(daftar) == 0:
+            if not daftar:
                 continue
 
             print(f"\n[KATEGORI: {kategori.upper()}]")
-            print("-" * 145)
+            print("-" * 165)
 
             print(
                 f"{'Kode':<12}"
@@ -3310,9 +3789,10 @@ def lihat_semua_barang():
                 f"{'Harga Modal':>17}"
                 f"{'Status':>15}"
                 f"{'Kategori':>25}"
+                f"{'Barcode':>20}"
             )
 
-            print("-" * 145)
+            print("-" * 165)
 
             for data in daftar:
                 print(
@@ -3324,13 +3804,14 @@ def lihat_semua_barang():
                     f"{int(data[6]):>17,}"
                     f"{data[5]:>15}"
                     f"{data[7]:>25}"
+                    f"{(data[8] if data[8].strip() else '-'):>20}"
                 )
 
                 ditemukan = True
 
-            print("-" * 145)
+            print("-" * 165)
 
-        if ditemukan == False:
+        if not ditemukan:
             print("Belum ada data barang dalam kategori tersebut.")
 
     except FileNotFoundError:
@@ -3340,7 +3821,8 @@ def lihat_semua_barang():
         print("Data barang di gudang tidak valid.")
 
     except OSError as e:
-        print(f"Gagal membaca data barang: {e}")
+        print("Gagal membaca data barang:", e)
+
 
 
 def lihat_riwayat_harga():

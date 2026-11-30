@@ -64,3 +64,10 @@
 26-11-2026|Gudang|Login
 26-11-2026|Gudang|Login
 26-11-2026|Gudang|Barang masuk BRG201 - Garam Halus 250g sebanyak 48 pcs | 2 dus | Modal per pcs: Rp2083.333333333333333333333333
+30-11-2026|Gudang|Login
+30-11-2026|Gudang|Login
+30-11-2026|Gudang|Login
+30-11-2026|Gudang|Barang masuk BRG001 - Indomie Goreng sebanyak 12 pcs | 1 dus | Modal per pcs: Rp4166.666666666666666666666667
+30-11-2026|Gudang|Login
+30-11-2026|Gudang|Barang keluar BRG001 - Indomie Goreng sebanyak 7. Alasan: Expired
+30-11-2026|Gudang|Login

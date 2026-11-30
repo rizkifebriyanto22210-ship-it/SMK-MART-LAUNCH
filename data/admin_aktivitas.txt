@@ -139,3 +139,18 @@
 26-11-2026|Admin|Logout
 26-11-2026|Admin|Login
 26-11-2026|Admin|Login
+28-11-2026|Admin|Login
+28-11-2026|Admin|Login
+28-11-2026|Admin|Logout
+30-11-2026|Admin|Login
+30-11-2026|Admin|Login
+30-11-2026|Admin|Login
+30-11-2026|Admin|Login
+30-11-2026|Admin|Menambahkan barang BRG252 - Tomat (Kategori: Bumbu dan Bahan Dapur)
+30-11-2026|Admin|Login
+30-11-2026|Admin|Login
+30-11-2026|Admin|Login
+30-11-2026|Admin|Logout
+30-11-2026|Admin|Login
+30-11-2026|Admin|Mengedit barang BRG001 - Indomie Goreng menjadi Indomie Goreng | Barcode lama: - | Barcode baru: 8995757037671 | Harga jual lama: Rp3500 | Harga jual baru: Rp3500 | Modal lama: Rp0 | Modal baru: Rp0 | Kategori lama: Makanan Instan | Kategori baru: Makanan Instan
+30-11-2026|Admin|Logout

@@ -114,3 +114,13 @@
 23-11-2026|Kasirs|Login
 26-11-2026|Kasirs|Login
 26-11-2026|Kasirs|Logout
+28-11-2026|Kasirs|Login
+30-11-2026|Kasirs|Login
+30-11-2026|Kasirs|Logout
+30-11-2026|Kasirs|Login
+30-11-2026|Kasirs|Login
+30-11-2026|Kasirs|Scan barcode BRG001 - Indomie Goreng sebanyak 1 ke keranjang
+30-11-2026|Kasirs|Scan barcode BRG001 - Indomie Goreng | Jumlah sekarang: 2
+30-11-2026|Kasirs|Scan barcode BRG001 - Indomie Goreng | Jumlah sekarang: 3
+30-11-2026|Kasirs|Scan barcode BRG001 - Indomie Goreng | Jumlah sekarang: 4
+30-11-2026|Kasirs|Scan barcode BRG001 - Indomie Goreng | Jumlah sekarang: 5

@@ -5,3 +5,4 @@
 09-11-2026 07:51:55|BRG001|Indomie Goreng|26|14|Dibeli
 09-11-2026 07:52:36|BRG001|Indomie Goreng|12|2|Dibeli
 09-11-2026 08:44:39|BRG001|Indomie Goreng|10|40|expired
+30-11-2026 18:01:04|BRG001|Indomie Goreng|7|32|Expired
